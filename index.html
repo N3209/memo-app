@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self'; script-src 'self'; manifest-src 'self'">
+<title>メモ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f6feb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>メモ</h1>
+  <span id="status" role="status"></span>
+  <button id="openSettings" type="button">設定</button>
+</header>
+
+<main>
+  <form id="form">
+    <div class="kind" role="radiogroup" aria-label="種類">
+      <label><input type="radio" name="kind" value="todo" checked><span>todo</span></label>
+      <label><input type="radio" name="kind" value="memo"><span>メモ</span></label>
+    </div>
+    <textarea id="body" rows="4" placeholder="書くこと" aria-label="本文" required></textarea>
+    <div class="row">
+      <label for="due">期限</label>
+      <input type="date" id="due">
+      <button type="button" id="clearDue">消す</button>
+    </div>
+    <button id="send" type="submit">送る</button>
+  </form>
+
+  <section id="pendingBox" hidden>
+    <h2>未送信 <span id="pendingCount"></span></h2>
+    <ul id="pending"></ul>
+  </section>
+
+  <section>
+    <h2>最近の inbox <button id="reload" type="button">更新</button></h2>
+    <ul id="recent"></ul>
+  </section>
+</main>
+
+<dialog id="settings">
+  <h2>設定</h2>
+  <label>リポジトリ<input id="repo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label>ファイル<input id="path" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label>トークン<input id="token" type="password" autocomplete="off"></label>
+  <p class="note">fine-grained token（対象は memo-inbox だけ、権限は Contents: Read and write）。この端末のブラウザにだけ保存されます。</p>
+  <div class="buttons">
+    <button type="button" id="closeSettings">閉じる</button>
+    <button type="button" id="saveSettings" class="primary">保存</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
