@@ -8,52 +8,91 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#1f6feb">
+<meta name="theme-color" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>メモ</h1>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.8l1.6 2.3 2.7-.6.9 2.6 2.6.9-.6 2.7 2.3 1.6-2.3 1.6.6 2.7-2.6.9-.9 2.6-2.7-.6L12 21.2l-1.6-2.3-2.7.6-.9-2.6-2.6-.9.6-2.7L2.5 12l2.3-1.6-.6-2.7 2.6-.9.9-2.6 2.7.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 10.5v6.5M14 10.5v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="16" cy="12" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top">
+  <button class="icon" id="btnMenu" type="button" aria-label="メニュー"><svg><use href="#i-menu"/></svg></button>
   <span id="status" role="status"></span>
-  <button id="openSettings" type="button">設定</button>
+  <button class="icon" id="btnSearch" type="button" aria-label="検索"><svg><use href="#i-search"/></svg></button>
+  <button class="icon" id="btnSettings" type="button" aria-label="設定"><svg><use href="#i-gear"/></svg></button>
 </header>
+<div id="searchBar" hidden>
+  <input id="searchInput" type="search" placeholder="全部のタブから探す" aria-label="検索">
+</div>
+<nav id="tabs" aria-label="タブ"></nav>
 
 <main>
-  <form id="form">
-    <div class="kind" role="radiogroup" aria-label="種類">
-      <label><input type="radio" name="kind" value="todo" checked><span>todo</span></label>
-      <label><input type="radio" name="kind" value="memo"><span>メモ</span></label>
-    </div>
-    <textarea id="body" rows="4" placeholder="書くこと" aria-label="本文" required></textarea>
-    <div class="row">
-      <label for="due">期限</label>
-      <input type="date" id="due">
-      <button type="button" id="clearDue">消す</button>
-    </div>
-    <button id="send" type="submit">送る</button>
-  </form>
-
-  <section id="pendingBox" hidden>
-    <h2>未送信 <span id="pendingCount"></span></h2>
-    <ul id="pending"></ul>
-  </section>
-
-  <section>
-    <h2>最近の inbox <button id="reload" type="button">更新</button></h2>
-    <ul id="recent"></ul>
-  </section>
+  <div class="toolbar">
+    <button type="button" id="btnEdit"><svg><use href="#i-list"/></svg><span>編集</span></button>
+    <button type="button" id="btnMore"><svg><use href="#i-more"/></svg><span>その他</span></button>
+  </div>
+  <ul id="list"></ul>
+  <p id="empty" hidden>何もありません</p>
 </main>
 
-<dialog id="settings">
-  <h2>設定</h2>
-  <label>リポジトリ<input id="repo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-  <label>ファイル<input id="path" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-  <label>トークン<input id="token" type="password" autocomplete="off"></label>
-  <p class="note">fine-grained token（対象は memo-inbox だけ、権限は Contents: Read and write）。この端末のブラウザにだけ保存されます。</p>
+<button class="fab trash" id="btnTrash" type="button" aria-label="完了したものを消す"><svg><use href="#i-trash"/></svg></button>
+<button class="fab add" id="btnAdd" type="button" aria-label="追加"><svg><use href="#i-plus"/></svg></button>
+
+<!-- 追加・編集 -->
+<dialog id="itemDlg" class="sheet">
+  <textarea id="itemText" rows="3" placeholder="書くこと" aria-label="本文"></textarea>
+  <div class="row" id="dueRow">
+    <label for="itemDue">期限</label>
+    <input type="date" id="itemDue">
+    <button type="button" class="ghost" id="clearDue">消す</button>
+  </div>
   <div class="buttons">
-    <button type="button" id="closeSettings">閉じる</button>
-    <button type="button" id="saveSettings" class="primary">保存</button>
+    <button type="button" class="ghost danger" id="itemDelete">削除</button>
+    <span class="spacer"></span>
+    <button type="button" class="ghost" id="itemClose">閉じる</button>
+    <button type="button" class="primary" id="itemSave">追加</button>
+  </div>
+</dialog>
+
+<!-- その他 -->
+<dialog id="moreDlg" class="sheet menu">
+  <button type="button" data-act="sync">今すぐ同期</button>
+  <button type="button" data-act="clearDone">完了したタスクを消す</button>
+  <button type="button" data-act="close" class="ghost">閉じる</button>
+</dialog>
+
+<!-- 確認 -->
+<dialog id="confirmDlg" class="sheet">
+  <p id="confirmMsg"></p>
+  <div class="buttons">
+    <span class="spacer"></span>
+    <button type="button" class="ghost" id="confirmNo">やめる</button>
+    <button type="button" class="primary danger-bg" id="confirmYes">消す</button>
+  </div>
+</dialog>
+
+<!-- 設定 -->
+<dialog id="settingsDlg" class="sheet">
+  <h2>設定</h2>
+  <label>リポジトリ<input id="cfgRepo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label>ファイル<input id="cfgPath" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label>トークン<input id="cfgToken" type="password" autocomplete="off"></label>
+  <p class="note">fine-grained token（memo-inbox だけ、Contents: Read and write）。この端末にだけ保存されます。</p>
+  <div class="buttons">
+    <span class="spacer"></span>
+    <button type="button" class="ghost" id="cfgClose">閉じる</button>
+    <button type="button" class="primary" id="cfgSave">保存</button>
   </div>
 </dialog>
 
