@@ -131,18 +131,18 @@ li.done .check { background: var(--accent); border-color: var(--accent); color: 
 .fab {
   position: fixed;
   bottom: calc(24px + env(safe-area-inset-bottom));
-  width: 54px;
-  height: 54px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.5);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
   z-index: 6;
 }
-.fab.add { right: 20px; background: var(--accent); color: var(--accent-fg); width: 58px; height: 58px; }
-.fab.add svg { width: 28px; height: 28px; }
+.fab.add { right: 20px; background: var(--accent); color: var(--accent-fg); width: 35px; height: 35px; }
+.fab.add svg { width: 18px; height: 18px; }
 .fab.trash { left: 20px; background: #3a3a3c; color: var(--accent); }
-.fab.trash svg { width: 26px; height: 26px; }
+.fab.trash svg { width: 17px; height: 17px; }
 .fab.trash:disabled { opacity: 0.35; }
 
 /* 下から出る画面 */
