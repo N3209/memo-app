@@ -13,7 +13,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--fg); }
 body {
-  font: 17px/1.45 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font: 15px/1.45 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
   padding-bottom: calc(110px + env(safe-area-inset-bottom));
 }
 button, input, textarea { font: inherit; color: inherit; }
@@ -32,7 +32,7 @@ svg { width: 24px; height: 24px; display: block; }
   z-index: 5;
 }
 .icon { color: var(--accent); padding: 8px; }
-.icon svg { width: 28px; height: 28px; }
+.icon svg { width: 24px; height: 24px; }
 #status { flex: 1; font-size: 12px; color: var(--muted); text-align: center; }
 #status.warn { color: #e3a03c; }
 #searchBar { background: var(--bar); padding: 0 16px 10px; }
@@ -52,13 +52,13 @@ svg { width: 24px; height: 24px; display: block; }
   border-bottom: 1px solid var(--line);
   background: var(--bg);
   position: sticky;
-  top: calc(60px + env(safe-area-inset-top));
+  top: calc(56px + env(safe-area-inset-top));
   z-index: 4;
 }
 #tabs::-webkit-scrollbar { display: none; }
 #tabs button {
   flex: none;
-  padding: 12px 18px 10px;
+  padding: 10px 16px 8px;
   border-bottom: 3px solid transparent;
   white-space: nowrap;
   color: var(--fg);
@@ -75,11 +75,13 @@ main { max-width: 680px; margin: 0 auto; }
   display: flex;
   justify-content: flex-end;
   gap: 28px;
-  padding: 12px 20px;
+  padding: 8px 20px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
+  font-size: 14px;
 }
 .toolbar button { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.toolbar svg { width: 20px; height: 20px; }
 .toolbar button.on { color: var(--accent); }
 #list { list-style: none; margin: 0; padding: 0; }
 #list li {
@@ -87,11 +89,11 @@ main { max-width: 680px; margin: 0 auto; }
   align-items: center;
   gap: 14px;
   padding: 0 16px 0 18px;
-  min-height: 64px;
+  min-height: 52px;
 }
 #list li .body {
   flex: 1;
-  padding: 14px 0;
+  padding: 11px 0;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
   align-self: stretch;
@@ -100,24 +102,24 @@ main { max-width: 680px; margin: 0 auto; }
   justify-content: center;
   cursor: pointer;
 }
-#list li .sub { font-size: 13px; color: var(--muted); }
+#list li .sub { font-size: 12px; color: var(--muted); }
 #list li .sub.late { color: var(--danger); }
 #list li.done .text { color: var(--muted); text-decoration: line-through; }
 .check {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   border: 2px solid #8e8e93;
   border-radius: 50%;
   display: grid;
   place-items: center;
   color: transparent;
 }
-.check svg { width: 18px; height: 18px; }
+.check svg { width: 15px; height: 15px; }
 li.done .check { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .memoMark {
   flex: none;
-  width: 30px;
+  width: 24px;
   display: grid;
   place-items: center;
 }
@@ -129,18 +131,18 @@ li.done .check { background: var(--accent); border-color: var(--accent); color: 
 .fab {
   position: fixed;
   bottom: calc(24px + env(safe-area-inset-bottom));
-  width: 64px;
-  height: 64px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.5);
   z-index: 6;
 }
-.fab.add { right: 20px; background: var(--accent); color: var(--accent-fg); width: 68px; height: 68px; }
-.fab.add svg { width: 32px; height: 32px; }
+.fab.add { right: 20px; background: var(--accent); color: var(--accent-fg); width: 58px; height: 58px; }
+.fab.add svg { width: 28px; height: 28px; }
 .fab.trash { left: 20px; background: #3a3a3c; color: var(--accent); }
-.fab.trash svg { width: 30px; height: 30px; }
+.fab.trash svg { width: 26px; height: 26px; }
 .fab.trash:disabled { opacity: 0.35; }
 
 /* 下から出る画面 */
@@ -192,7 +194,7 @@ dialog textarea { resize: none; }
   display: block;
   width: 100%;
   text-align: left;
-  padding: 14px 6px;
+  padding: 12px 6px;
   border-bottom: 1px solid var(--line);
 }
 .menu button:last-child { border-bottom: 0; text-align: center; color: var(--muted); }
