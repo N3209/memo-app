@@ -198,3 +198,5 @@ dialog textarea { resize: none; }
 .menu button:last-child { border-bottom: 0; text-align: center; color: var(--muted); }
 #tabsList button .n { color: var(--muted); float: right; }
 .note { font-size: 12px; color: var(--muted); }
+#readonlyNote { font-size: 12px; color: var(--muted); margin: 10px 20px 0; }
+[hidden] { display: none !important; }

@@ -6,6 +6,8 @@ const DEFAULTS = { repo: 'N3209/memo-inbox', path: 'todo.md', token: '' };
 const TABS = [
   { name: 'タスク', kind: 'todo' },
   { name: 'メモ', kind: 'memo' },
+  // 就活：PC の tasks.md（正本）の写し。スマホではチェックだけできる
+  { name: '就活', kind: 'todo', readonly: true },
 ];
 const K = { cfg: 'memo.cfg', base: 'memo.base', ops: 'memo.ops', tab: 'memo.tab' };
 
@@ -191,7 +193,9 @@ let activeTab = readJSON(K.tab, TABS[0].name);
 if (!TABS.some((t) => t.name === activeTab)) activeTab = TABS[0].name;
 let editMode = false;
 let query = '';
-const kindOf = (tabName) => (TABS.find((t) => t.name === tabName) || TABS[0]).kind;
+const tabDef = (tabName) => TABS.find((t) => t.name === tabName) || TABS[0];
+const kindOf = (tabName) => tabDef(tabName).kind;
+const isReadonly = (tabName) => !!tabDef(tabName).readonly;
 
 function svgIcon(id) {
   const ns = 'http://www.w3.org/2000/svg';
@@ -261,9 +265,9 @@ function render() {
     if (query) subs.push(tab);
     if (it.due) subs.push(`期限 ${it.due.slice(5).replace('-', '/')}`);
     if (subs.length) body.append(el('span', `sub${it.due && !it.done && it.due < today ? ' late' : ''}`, subs.join('・')));
-    body.addEventListener('click', () => openItem(tab, it));
+    if (!isReadonly(tab)) body.addEventListener('click', () => openItem(tab, it));
     li.append(body);
-    if (editMode) {
+    if (editMode && !isReadonly(tab)) {
       const d = el('button', 'del');
       d.type = 'button';
       d.setAttribute('aria-label', '削除');
@@ -277,7 +281,10 @@ function render() {
   $('empty').textContent = query ? '見つかりません' : '何もありません';
 
   const doneCount = tabOf(doc, activeTab).items.filter((it) => it.kind === 'todo' && it.done).length;
-  $('btnTrash').hidden = kindOf(activeTab) !== 'todo';
+  $('btnTrash').hidden = kindOf(activeTab) !== 'todo' || isReadonly(activeTab);
+  $('btnAdd').hidden = isReadonly(activeTab);
+  $('btnEdit').hidden = isReadonly(activeTab);
+  $('readonlyNote').hidden = !isReadonly(activeTab) || !!query;
   $('btnTrash').disabled = doneCount === 0;
   $('btnEdit').classList.toggle('on', editMode);
 }
