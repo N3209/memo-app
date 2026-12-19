@@ -30,11 +30,12 @@ const loadOps = () => readJSON(K.ops, []);
 //
 // ## タスク
 // - [ ] 紙コップ (期限 2026-12-25)
+// - [ ] 面接 (期限 2027-01-05 15:00)
 // - [x] 名刺入れ
 //
 // ## メモ
 // - 思いつき
-const DUE_RE = /\s+\(期限 (\d{4}-\d{2}-\d{2})\)$/;
+const DUE_RE = /\s+\(期限 (\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?)\)$/;
 
 function parse(text) {
   const doc = { head: [], tabs: [] };
@@ -215,9 +216,16 @@ function el(tag, cls, text) {
 
 const openCount = (tab) => tab.items.filter((it) => it.kind === 'memo' || (it.kind === 'todo' && !it.done)).length;
 
-function todayStr() {
+function nowStr() {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+// 時刻つきなら今の時刻と、日付だけならその日が終わったかで比べる
+const isLate = (due, now) => (due.length > 10 ? due < now : due < now.slice(0, 10));
+function dueLabel(due) {
+  const [date, time] = due.split(' ');
+  return `期限 ${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}${time ? ` ${time}` : ''}`;
 }
 
 function render() {
@@ -245,7 +253,7 @@ function render() {
     rows = sorted.map((it) => ({ it, tab: activeTab }));
   }
 
-  const today = todayStr();
+  const now = nowStr();
   $('list').replaceChildren(...rows.map(({ it, tab }) => {
     const li = el('li', it.done ? 'done' : '');
     const ref = { kind: it.kind, text: it.text };
@@ -263,8 +271,8 @@ function render() {
     body.append(el('span', 'text', it.text));
     const subs = [];
     if (query) subs.push(tab);
-    if (it.due) subs.push(`期限 ${it.due.slice(5).replace('-', '/')}`);
-    if (subs.length) body.append(el('span', `sub${it.due && !it.done && it.due < today ? ' late' : ''}`, subs.join('・')));
+    if (it.due) subs.push(dueLabel(it.due));
+    if (subs.length) body.append(el('span', `sub${it.due && !it.done && isLate(it.due, now) ? ' late' : ''}`, subs.join('・')));
     if (!isReadonly(tab)) body.addEventListener('click', () => openItem(tab, it));
     li.append(body);
     if (editMode && !isReadonly(tab)) {
@@ -296,7 +304,8 @@ function openItem(tab, it) {
   editing = it ? { tab, ref: { kind: it.kind, text: it.text } } : null;
   const kind = it ? it.kind : kindOf(activeTab);
   $('itemText').value = it ? it.text : '';
-  $('itemDue').value = it ? it.due : '';
+  $('itemDue').value = it ? it.due.slice(0, 10) : '';
+  $('itemTime').value = it ? it.due.slice(11) : '';
   $('dueRow').hidden = kind !== 'todo';
   $('itemDelete').hidden = !it;
   $('itemSave').textContent = it ? '保存' : '追加';
@@ -307,7 +316,9 @@ function openItem(tab, it) {
 function saveItem() {
   const text = clean($('itemText').value);
   if (!text) return;
-  const due = $('dueRow').hidden ? '' : $('itemDue').value;
+  const date = $('dueRow').hidden ? '' : $('itemDue').value;
+  const time = date ? $('itemTime').value : '';
+  const due = date ? (time ? `${date} ${time}` : date) : '';
   if (editing) {
     pushOp({ type: 'set', tab: editing.tab, ref: editing.ref, patch: { text, due } });
     $('itemDlg').close();
@@ -317,6 +328,7 @@ function saveItem() {
     // 続けて書けるよう、閉じずに空にする
     $('itemText').value = '';
     $('itemDue').value = '';
+    $('itemTime').value = '';
     $('itemText').focus();
   }
 }
@@ -324,7 +336,7 @@ function saveItem() {
 $('btnAdd').addEventListener('click', () => openItem(activeTab, null));
 $('itemSave').addEventListener('click', saveItem);
 $('itemClose').addEventListener('click', () => $('itemDlg').close());
-$('clearDue').addEventListener('click', () => { $('itemDue').value = ''; });
+$('clearDue').addEventListener('click', () => { $('itemDue').value = ''; $('itemTime').value = ''; });
 $('itemDelete').addEventListener('click', () => {
   if (editing) pushOp({ type: 'del', tab: editing.tab, ref: editing.ref });
   $('itemDlg').close();

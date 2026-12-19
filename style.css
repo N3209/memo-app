@@ -5,8 +5,8 @@
   --fg: #f2f2f2;
   --muted: #8e8e93;
   --line: #2c2c2e;
-  --accent: #5ecfc1;
-  --accent-fg: #002b26;
+  --accent: #8cc8ff;
+  --accent-fg: #002447;
   --danger: #ff6b6b;
   color-scheme: dark;
 }
@@ -182,7 +182,8 @@ dialog textarea { resize: none; }
 .kind input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .row { display: flex; align-items: center; gap: 10px; margin: 10px 0 14px; }
 .row label { margin: 0; white-space: nowrap; }
-.row input { flex: 1; margin: 0 !important; }
+.row input { flex: 1; min-width: 0; margin: 0 !important; }
+.row input[type="time"] { flex: 0 0 96px; }
 .buttons { display: flex; align-items: center; gap: 8px; }
 .spacer { flex: 1; }
 .buttons button { padding: 9px 16px; border-radius: 10px; }
